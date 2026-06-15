@@ -1,0 +1,44 @@
+services:
+  # ---------------------------------------------------------------
+  # Open WebUI – Chat-Oberfläche, spricht das native Ollama auf dem
+  # Host an. Die GPU-Arbeit passiert in Ollama (Host), nicht hier.
+  # ---------------------------------------------------------------
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    ports:
+      - "3000:8080"
+    environment:
+      # host.docker.internal zeigt vom Container auf den macOS-Host
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - WEBUI_AUTH=true
+    volumes:
+      - open-webui-data:/app/backend/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------
+  # OpenCode – der Claude-Code-artige Terminal-Agent, containerisiert.
+  # Dein Code wird via ./workspace gemountet; das Modell kommt vom
+  # nativen Ollama auf dem Host.
+  # ---------------------------------------------------------------
+  opencode:
+    image: node:24-slim
+    container_name: opencode
+    working_dir: /workspace
+    stdin_open: true
+    tty: true
+    command: >
+      bash -c "npm install -g opencode-ai >/dev/null 2>&1 && exec bash"
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+    volumes:
+      - ./workspace:/workspace
+      - ./opencode-config:/root/.config/opencode
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  open-webui-data:
