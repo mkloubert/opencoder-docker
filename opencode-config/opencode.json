@@ -1,17 +1,46 @@
 {
   "$schema": "https://opencode.ai/config.json",
+
+  "model": "ollama/qwen3-coder-128k",
+  "small_model": "ollama/qwen2.5-coder-7b",
+
   "provider": {
     "ollama": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "Ollama (Host, Metal-GPU)",
+      "name": "Ollama (Host, Metal GPU)",
       "options": {
         "baseURL": "http://host.docker.internal:11434/v1"
       },
       "models": {
-        "qwen3-coder-128k": {
-          "name": "Qwen3-Coder 30B (128k)"
-        }
+        "qwen3-coder-128k": { "name": "Qwen3-Coder 30B (128k)" },
+        "qwen2.5-coder-7b": { "name": "Qwen2.5 Coder 7B (schnell)" }
       }
+    }
+  },
+
+  "agent": {
+    "build": {
+      "description": "Primaerer Agent. Implementiert, schreibt und aendert Code. Nutzt das starke 30B-Modell.",
+      "mode": "primary",
+      "model": "ollama/qwen3-coder-128k",
+      "temperature": 0.2,
+      "tools": { "write": true, "edit": true, "bash": true }
+    },
+
+    "plan": {
+      "description": "Primaerer Agent zum Planen. Denkt Architektur und Schritte durch, ohne Dateien zu aendern.",
+      "mode": "primary",
+      "model": "ollama/qwen3-coder-128k",
+      "temperature": 0.3,
+      "tools": { "write": false, "edit": false, "bash": true }
+    },
+
+    "explore": {
+      "description": "Subagent. Liest und durchsucht die Codebasis schnell und liefert Zusammenfassungen zurueck. Aendert nie etwas. Nutzt das schnelle 7B-Modell, damit das grosse Modell sich auf die Implementierung konzentrieren kann.",
+      "mode": "subagent",
+      "model": "ollama/qwen2.5-coder-7b",
+      "temperature": 0.4,
+      "tools": { "write": false, "edit": false, "bash": true }
     }
   }
 }
